@@ -1,0 +1,14 @@
+# Flask and Extensions
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+
+# Database
+psycopg2-binary==2.9.9
+SQLAlchemy==2.0.23
+
+# Password Hashing (included with Werkzeug, but listed for clarity)
+Werkzeug==3.0.1
+
+# Production WSGI Server (optional, for deployment)
+gunicorn==21.2.0

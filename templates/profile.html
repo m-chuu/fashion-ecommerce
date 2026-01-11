@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Complete Your Profile - Fashion Store{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="profile-container">
+        <div class="profile-card">
+            <!-- Current Profile Image or Placeholder -->
+            {% if current_user.profile_image_path %}
+                <img src="{{ url_for('static', filename=current_user.profile_image_path) }}" 
+                     alt="Profile Photo" 
+                     class="profile-avatar">
+            {% else %}
+                <div class="profile-avatar-placeholder">👤</div>
+            {% endif %}
+            
+            <h1 class="auth-title">
+                {% if current_user.is_profile_complete %}
+                    Update Your Profile
+                {% else %}
+                    Complete Your Profile
+                {% endif %}
+            </h1>
+            
+            <p class="auth-subtitle">
+                {% if current_user.is_profile_complete %}
+                    Upload a new profile photo
+                {% else %}
+                    Please upload a profile photo to continue
+                {% endif %}
+            </p>
+            
+            <!-- Profile Photo Upload Form -->
+            <form method="POST" 
+                  action="{{ url_for('profile') }}" 
+                  enctype="multipart/form-data"
+                  id="profile-form">
+                
+                <div class="form-group">
+                    <div class="file-input-wrapper">
+                        <label class="file-input-label" id="file-label">
+                            <span class="file-input-icon">📷</span>
+                            <span id="file-name">Click to select a photo</span>
+                            <span class="form-text">PNG, JPG, JPEG, GIF, or WEBP (Max 16MB)</span>
+                        </label>
+                        <input type="file" 
+                               name="profile_photo" 
+                               id="profile_photo" 
+                               accept="image/*"
+                               required>
+                    </div>
+                </div>
+                
+                <!-- Image Preview -->
+                <div id="preview-container" style="display: none; margin-bottom: 20px;">
+                    <img id="image-preview" 
+                         src="" 
+                         alt="Preview" 
+                         style="max-width: 200px; max-height: 200px; border-radius: 8px; margin: 0 auto; display: block;">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg btn-block">
+                    {% if current_user.is_profile_complete %}
+                        Update Photo
+                    {% else %}
+                        Complete Profile
+                    {% endif %}
+                </button>
+            </form>
+            
+            {% if current_user.is_profile_complete %}
+            <div class="auth-footer">
+                <a href="{{ url_for('home') }}">← Back to Home</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // File input preview functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('profile_photo');
+        const fileName = document.getElementById('file-name');
+        const fileLabel = document.getElementById('file-label');
+        const previewContainer = document.getElementById('preview-container');
+        const imagePreview = document.getElementById('image-preview');
+        
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            
+            if (file) {
+                // Update file name display
+                fileName.textContent = file.name;
+                fileLabel.style.borderColor = 'var(--accent-color)';
+                fileLabel.style.background = '#fff5f3';
+                
+                // Show image preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+</script>
+{% endblock %}

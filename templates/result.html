@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Try-On Result - Fashion Store{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="result-container">
+        <!-- Success Message -->
+        <div class="page-header">
+            <h1 class="page-title">🎉 Your Virtual Try-On is Ready!</h1>
+            <p class="page-subtitle">Here's how "{{ product.name }}" looks on you</p>
+        </div>
+        
+        <div class="result-card">
+            <!-- Result Image -->
+            <img src="{{ url_for('static', filename=result_image_path) }}" 
+                 alt="Try-On Result for {{ product.name }}" 
+                 class="result-image"
+                 onerror="this.src='https://via.placeholder.com/800x500?text=Try-On+Result'">
+            
+            <div class="result-content">
+                <h2 class="result-title">{{ product.name }}</h2>
+                <p class="product-price-large">${{ "%.2f"|format(product.price) }}</p>
+                
+                <p style="color: var(--secondary-color); margin-bottom: 20px;">
+                    Love what you see? Book a personal styling appointment to try this 
+                    item in person and get expert fashion advice tailored just for you.
+                </p>
+                
+                <!-- Appointment Booking Section -->
+                <div class="booking-section">
+                    <h3 class="booking-title">📅 Book a Styling Appointment</h3>
+                    <p class="form-text" style="margin-bottom: 15px;">
+                        Schedule a visit to our store and try this item in person with 
+                        a personal stylist.
+                    </p>
+                    
+                    <form action="{{ url_for('book_appointment') }}" method="POST">
+                        <div class="form-group">
+                            <label for="date_time_text" class="form-label">
+                                Preferred Date & Time
+                            </label>
+                            <input type="text" 
+                                   id="date_time_text" 
+                                   name="date_time_text" 
+                                   class="form-control" 
+                                   placeholder="e.g., Monday 3pm, January 15th afternoon, etc."
+                                   required>
+                            <span class="form-text">
+                                Enter your preferred date and time. We'll confirm availability.
+                            </span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notes" class="form-label">
+                                Additional Notes (Optional)
+                            </label>
+                            <textarea id="notes" 
+                                      name="notes" 
+                                      class="form-control" 
+                                      rows="3" 
+                                      placeholder="Any special requests or items you'd like to see?"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success btn-lg btn-block">
+                            📆 Book Appointment
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 15px; margin-top: 25px; flex-wrap: wrap;">
+                    <a href="{{ url_for('product', product_id=product.id) }}" class="btn btn-outline">
+                        ← Back to Product
+                    </a>
+                    <a href="{{ url_for('home') }}" class="btn btn-outline">
+                        Browse More Products
+                    </a>
+                    <a href="{{ url_for('appointments') }}" class="btn btn-outline">
+                        View My Appointments
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

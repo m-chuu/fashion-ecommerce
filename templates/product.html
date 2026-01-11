@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Fashion Store{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="product-detail">
+        <!-- Product Image -->
+        <div class="product-image-container">
+            {% if product.image_path %}
+                <img src="{{ url_for('static', filename=product.image_path) }}" 
+                     alt="{{ product.name }}" 
+                     class="product-main-image"
+                     onerror="this.src='https://via.placeholder.com/600x600?text=Product+Image'">
+            {% else %}
+                <img src="https://via.placeholder.com/600x600?text=No+Image" 
+                     alt="{{ product.name }}" 
+                     class="product-main-image">
+            {% endif %}
+        </div>
+        
+        <!-- Product Information -->
+        <div class="product-info">
+            <h1 class="product-name">{{ product.name }}</h1>
+            <p class="product-price-large">${{ "%.2f"|format(product.price) }}</p>
+            
+            {% if product.description %}
+                <p class="product-description">{{ product.description }}</p>
+            {% else %}
+                <p class="product-description">
+                    Experience the perfect blend of style and comfort with this exceptional piece 
+                    from our collection. Crafted with premium materials and attention to detail.
+                </p>
+            {% endif %}
+            
+            <!-- Virtual Try-On Section -->
+            <div class="try-on-section">
+                <h3 class="try-on-title">✨ Virtual Try-On</h3>
+                <p class="try-on-description">
+                    See how this item looks on you! Our AI-powered virtual try-on feature 
+                    will generate a personalized preview just for you.
+                </p>
+                
+                <!-- Try-On Form (POST request to backend) -->
+                <form action="{{ url_for('try_on', product_id=product.id) }}" 
+                      method="POST" 
+                      class="try-on-form">
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        👗 TRY ON ME
+                    </button>
+                </form>
+                
+                <p class="form-text" style="text-align: center; margin-top: 10px;">
+                    Processing takes a few seconds
+                </p>
+            </div>
+            
+            <!-- Additional Actions -->
+            <div style="margin-top: 30px;">
+                <a href="{{ url_for('home') }}" class="btn btn-outline">
+                    ← Back to Products
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

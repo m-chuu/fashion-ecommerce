@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Fashion Store{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="page-header">
+        <h1 class="page-title">Welcome to Fashion Store</h1>
+        <p class="page-subtitle">
+            Discover our curated collection and try items virtually before you buy
+        </p>
+    </div>
+    
+    {% if current_user.is_authenticated %}
+        <div style="text-align: center; margin-bottom: 30px;">
+            <p style="color: var(--secondary-color);">
+                Hello, <strong>{{ current_user.email }}</strong>! 
+                Browse our collection and click on any product to try it on virtually.
+            </p>
+        </div>
+    {% else %}
+        <div style="text-align: center; margin-bottom: 30px; padding: 20px; background: var(--white); border-radius: var(--radius-md);">
+            <p style="margin-bottom: 15px; color: var(--secondary-color);">
+                Sign in to access our virtual try-on feature and book styling appointments.
+            </p>
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Get Started</a>
+        </div>
+    {% endif %}
+    
+    <!-- Products Section -->
+    <section>
+        <h2 style="margin-bottom: 10px;">Featured Products</h2>
+        <p style="color: var(--secondary-color); margin-bottom: 20px;">
+            Click on any product to see details and try it on virtually
+        </p>
+        
+        {% if products %}
+            <div class="product-grid">
+                {% for product in products %}
+                    <article class="card product-card">
+                        <a href="{{ url_for('product', product_id=product.id) }}" style="text-decoration: none; color: inherit;">
+                            {% if product.image_path %}
+                                <img src="{{ url_for('static', filename=product.image_path) }}" 
+                                     alt="{{ product.name }}" 
+                                     class="card-img"
+                                     onerror="this.src='https://via.placeholder.com/400x280?text=Product'">
+                            {% else %}
+                                <img src="https://via.placeholder.com/400x280?text={{ product.name|urlencode }}" 
+                                     alt="{{ product.name }}" 
+                                     class="card-img">
+                            {% endif %}
+                            
+                            <div class="card-body">
+                                <h3 class="card-title">{{ product.name }}</h3>
+                                <p class="card-price">${{ "%.2f"|format(product.price) }}</p>
+                                {% if product.description %}
+                                    <p style="color: var(--secondary-color); font-size: 0.9rem; margin-top: 10px;">
+                                        {{ product.description[:80] }}{% if product.description|length > 80 %}...{% endif %}
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">👗</div>
+                <h3 class="empty-state-title">No Products Yet</h3>
+                <p>Check back soon for our amazing collection!</p>
+                
+                <!-- Admin seed button (for demo purposes) -->
+                <div style="margin-top: 20px;">
+                    <a href="{{ url_for('seed_data') }}" class="btn btn-primary">
+                        Load Demo Products
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

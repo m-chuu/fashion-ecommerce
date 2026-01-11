@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Fashion Store{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Loading Overlay for SSR Form Submissions -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p class="loading-text">Generating your virtual try-on...</p>
+            <p class="loading-subtext">This may take a few seconds</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('home') }}" class="nav-brand">
+                <span class="brand-icon">👗</span>
+                Fashion Store
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="{{ url_for('home') }}">Home</a></li>
+                {% if current_user.is_authenticated %}
+                    <li><a href="{{ url_for('appointments') }}">My Appointments</a></li>
+                    <li><a href="{{ url_for('profile') }}">Profile</a></li>
+                    <li><a href="{{ url_for('logout') }}" class="btn btn-outline">Logout</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('login') }}" class="btn btn-outline">Login</a></li>
+                    <li><a href="{{ url_for('register') }}" class="btn btn-primary">Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                        <button type="button" class="alert-close" onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; {{ now().year if now is defined else '2025' }} Fashion Store. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay Script -->
+    <script>
+        // Show loading overlay when try-on form is submitted
+        document.addEventListener('DOMContentLoaded', function() {
+            // Find all forms with the try-on-form class
+            const tryOnForms = document.querySelectorAll('.try-on-form');
+            
+            tryOnForms.forEach(function(form) {
+                form.addEventListener('submit', function(e) {
+                    // Show the loading overlay immediately
+                    const overlay = document.getElementById('loading-overlay');
+                    overlay.classList.remove('hidden');
+                    
+                    // Disable the submit button to prevent double submission
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = 'Processing...';
+                    }
+                });
+            });
+            
+            // Also handle any form with data-loading attribute
+            const loadingForms = document.querySelectorAll('form[data-loading="true"]');
+            loadingForms.forEach(function(form) {
+                form.addEventListener('submit', function(e) {
+                    const overlay = document.getElementById('loading-overlay');
+                    const loadingText = overlay.querySelector('.loading-text');
+                    
+                    // Custom loading message if provided
+                    const customMessage = form.getAttribute('data-loading-message');
+                    if (customMessage && loadingText) {
+                        loadingText.textContent = customMessage;
+                    }
+                    
+                    overlay.classList.remove('hidden');
+                });
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
